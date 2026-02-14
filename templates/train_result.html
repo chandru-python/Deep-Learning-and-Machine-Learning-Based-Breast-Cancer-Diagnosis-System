@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Training Results</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 30px;
+        }
+        img {
+            margin: 20px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            width: 400px;
+        }
+        .result {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 15px;
+            color: #333;
+        }
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 25px;
+            background: #2575fc;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+        a:hover {
+            background: #6a11cb;
+        }
+    </style>
+</head>
+<body>
+    <h2>Training Completed</h2>
+    <div class="result">✅ Best Model Validation Accuracy: {{ acc }}</div>
+    <h3>Training Graphs</h3>
+    <img src="{{ url_for('static', filename='train_accuracy.png') }}" alt="Accuracy Graph">
+    <img src="{{ url_for('static', filename='train_loss.png') }}" alt="Loss Graph">
+    <br>
+    <a href="{{ url_for('index') }}">⬅ Back to Home</a>
+</body>
+</html>

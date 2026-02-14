@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breast Cancer Stage Prediction</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootswatch/5.3.1/litera/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0d6efd;
+            --primary-dark: #0b5ed7;
+            --secondary: #6c757d;
+            --success: #198754;
+            --info: #0dcaf0;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f8f9fa 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px 0;
+        }
+        
+        .main-card {
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            border: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .main-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 700;
+            padding: 25px;
+            text-align: center;
+            border-bottom: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            z-index: 1;
+        }
+        
+        .card-header h1 {
+            position: relative;
+            z-index: 2;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .card-body {
+            padding: 30px;
+            background-color: white;
+        }
+        
+        .btn-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-home:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .upload-area {
+            border: 3px dashed #c1c7d0;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            background-color: #f8f9fa;
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary);
+            background-color: #edf2f7;
+        }
+        
+        .upload-area i {
+            font-size: 48px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .upload-area h3 {
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+        
+        .upload-area p {
+            color: var(--secondary);
+            margin-bottom: 0;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .selected-file {
+            margin-top: 15px;
+            padding: 12px 20px;
+            background: #e3f2fd;
+            border-radius: 10px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .selected-file i {
+            color: var(--primary);
+        }
+        
+        .btn-predict {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            width: 100%;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 15px rgba(13, 110, 253, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-predict:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(13, 110, 253, 0.5);
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+        }
+        
+        .result-card {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #eaf6ff 0%, #f0f9ff 100%);
+            border: 1px solid #b3daff;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .result-card h3 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .stage-result {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+        }
+        
+        .confidence {
+            font-size: 1.3rem;
+            color: var(--success);
+            font-weight: 600;
+            margin-bottom: 0;
+        }
+        
+        .preview-img {
+            display: block;
+            max-width: 100%;
+            margin: 25px auto 0;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            transition: transform 0.4s ease;
+            border: 3px solid white;
+        }
+        
+        .preview-img:hover {
+            transform: scale(1.02);
+        }
+        
+        .info-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid var(--primary);
+        }
+        
+        .info-section h4 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .stage-indicators {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .stage-indicator {
+            flex: 1;
+            min-width: 100px;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            background: #f1f8ff;
+            border: 1px solid #cfe2ff;
+            transition: all 0.3s ease;
+        }
+        
+        .stage-indicator:hover {
+            background: #e3f2fd;
+            transform: translateY(-3px);
+        }
+        
+        .stage-indicator.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 5px 15px rgba(13, 110, 253, 0.4);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 768px) {
+            .card-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .stage-indicators {
+                flex-direction: column;
+            }
+            
+            .stage-indicator {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <div class="card main-card">
+                    <div class="card-header">
+                        <h1>
+                            <i class="fas fa-stethoscope"></i>
+                            Breast Cancer Stage Prediction
+                        </h1>
+                    </div>
+                    <div class="card-body">
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary btn-home">
+                            <i class="fas fa-home"></i> Back to Home
+                        </a>
+
+                        <form method="post" enctype="multipart/form-data" id="prediction-form">
+                            <div class="upload-area" id="upload-area">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <h3>Upload Medical Image</h3>
+                                <p>Click to select or drag and drop an image file (JPG, PNG, DICOM)</p>
+                                <input type="file" class="file-input" id="image" name="image" accept=".jpg,.jpeg,.png,.dicom" required>
+                            </div>
+                            
+                            <div class="selected-file" id="selected-file">
+                                <i class="fas fa-file-image"></i>
+                                <span id="file-name">No file selected</span>
+                            </div>
+
+                            <button type="submit" class="btn btn-predict">
+                                <i class="fas fa-search"></i> Predict Cancer Stage
+                            </button>
+                        </form>
+
+                        {% if stage_class %}
+                            <div class="result-card">
+                                <h3><i class="fas fa-diagnoses"></i> Stage Prediction Result</h3>
+                                <div class="stage-result">{{ stage_class }}</div>
+                                <p class="confidence">Confidence: {{ stage_conf }}%</p>
+                                
+                                <div class="stage-indicators">
+                                    <div class="stage-indicator {% if stage_class == 'Stage 0' %}active{% endif %}">Stage 0</div>
+                                    <div class="stage-indicator {% if stage_class == 'Stage I' %}active{% endif %}">Stage I</div>
+                                    <div class="stage-indicator {% if stage_class == 'Stage II' %}active{% endif %}">Stage II</div>
+                                    <div class="stage-indicator {% if stage_class == 'Stage III' %}active{% endif %}">Stage III</div>
+                                    <div class="stage-indicator {% if stage_class == 'Stage IV' %}active{% endif %}">Stage IV</div>
+                                </div>
+                            </div>
+                            
+                            {% if uploaded_image %}
+                                <img src="{{ url_for('static', filename='uploads/' + uploaded_image) }}" 
+                                     alt="Uploaded Medical Image" class="preview-img">
+                            {% endif %}
+                        {% endif %}
+
+                        <div class="info-section">
+                            <h4><i class="fas fa-info-circle"></i> About Cancer Staging</h4>
+                            <p class="mb-0">Cancer staging describes the severity of cancer based on the size and/or extent of the original tumor and whether it has spread in the body. Understanding the stage helps doctors plan appropriate treatment and predict prognosis.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadArea = document.getElementById('upload-area');
+            const fileInput = document.getElementById('image');
+            const selectedFile = document.getElementById('selected-file');
+            const fileName = document.getElementById('file-name');
+            const form = document.getElementById('prediction-form');
+            
+            // Click on upload area to trigger file input
+            uploadArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            // Handle file selection
+            fileInput.addEventListener('change', function(e) {
+                if (e.target.files.length > 0) {
+                    fileName.textContent = e.target.files[0].name;
+                    selectedFile.style.display = 'flex';
+                    uploadArea.style.borderColor = '#0d6efd';
+                    uploadArea.style.backgroundColor = '#e3f2fd';
+                } else {
+                    selectedFile.style.display = 'none';
+                    uploadArea.style.borderColor = '#c1c7d0';
+                    uploadArea.style.backgroundColor = '#f8f9fa';
+                }
+            });
+            
+            // Drag and drop functionality
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.style.borderColor = '#0d6efd';
+                uploadArea.style.backgroundColor = '#e3f2fd';
+            });
+            
+            uploadArea.addEventListener('dragleave', function() {
+                uploadArea.style.borderColor = '#c1c7d0';
+                uploadArea.style.backgroundColor = '#f8f9fa';
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                if (e.dataTransfer.files.length > 0) {
+                    fileInput.files = e.dataTransfer.files;
+                    fileName.textContent = e.dataTransfer.files[0].name;
+                    selectedFile.style.display = 'flex';
+                    uploadArea.style.borderColor = '#0d6efd';
+                    uploadArea.style.backgroundColor = '#e3f2fd';
+                }
+            });
+            
+            // Form submission
+            form.addEventListener('submit', function() {
+                if (fileInput.files.length === 0) {
+                    alert('Please select an image file first.');
+                    return false;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

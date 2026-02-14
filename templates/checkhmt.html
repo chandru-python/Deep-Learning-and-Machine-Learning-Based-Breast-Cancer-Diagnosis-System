@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Breast Cancer Analysis - Check HMT</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #e91e63;
+      --primary-light: #ff6090;
+      --primary-dark: #b0003a;
+      --secondary-color: #9c27b0;
+      --accent-color: #5c6bc0;
+      --light-accent: #b8cafc;
+      --dark-color: #2c3e50;
+      --light-color: #f8f9fa;
+      --text-color: #333;
+      --text-light: #6c757d;
+      --white: #ffffff;
+      --success: #4caf50;
+      --warning: #ff9800;
+      --gradient: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      --gradient-light: linear-gradient(135deg, rgba(233,30,99,0.1), rgba(156,39,176,0.1));
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      --shadow-hover: 0 15px 40px rgba(0, 0, 0, 0.15);
+      --border-radius: 20px;
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: var(--gradient-light), url("{{ url_for('static', filename='image/breastcancer_bg.jpg') }}") no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: var(--text-color);
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      z-index: -1;
+    }
+
+    .container {
+      background: var(--white);
+      padding: 3rem;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      text-align: center;
+      max-width: 700px;
+      width: 90%;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: var(--gradient);
+    }
+
+    .logo {
+      font-size: 3rem;
+      color: var(--primary-color);
+      margin-bottom: 1rem;
+      animation: pulse 2s infinite;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 1rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 1.1rem;
+      color: var(--text-light);
+      margin-bottom: 2.5rem;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.6;
+    }
+
+    .btn-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      padding: 2rem 1.5rem;
+      font-size: 1.1rem;
+      text-decoration: none;
+      color: var(--white);
+      background: var(--primary-color);
+      border-radius: 16px;
+      transition: var(--transition);
+      box-shadow: 0 6px 15px rgba(233, 30, 99, 0.3);
+      border: 2px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateX(-100%);
+      transition: transform 0.5s ease;
+    }
+
+    .btn:hover::before {
+      transform: translateX(0);
+    }
+
+    .btn:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-hover);
+      color: var(--white);
+    }
+
+    .btn-accent {
+      background: var(--accent-color);
+      box-shadow: 0 6px 15px rgba(92, 107, 192, 0.3);
+    }
+
+    .btn-accent:hover {
+      box-shadow: 0 12px 25px rgba(92, 107, 192, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--secondary-color);
+      box-shadow: 0 6px 15px rgba(156, 39, 176, 0.3);
+    }
+
+    .btn-secondary:hover {
+      box-shadow: 0 12px 25px rgba(156, 39, 176, 0.4);
+    }
+
+    .btn-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      transition: var(--transition);
+    }
+
+    .btn:hover .btn-icon {
+      transform: scale(1.2);
+    }
+
+    .btn-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .btn-description {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      line-height: 1.4;
+    }
+
+    .home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 2.5rem;
+      color: var(--text-light);
+      text-decoration: none;
+      font-weight: 500;
+      transition: var(--transition);
+      padding: 0.7rem 1.5rem;
+      border-radius: 50px;
+      background: var(--light-color);
+    }
+
+    .home-link:hover {
+      color: var(--primary-color);
+      background: var(--light-accent);
+      transform: translateY(-2px);
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn {
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    .btn:nth-child(1) {
+      animation-delay: 0.1s;
+    }
+
+    .btn:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 2rem;
+        width: 95%;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      .btn-container {
+        grid-template-columns: 1fr;
+      }
+      
+      .btn {
+        padding: 1.5rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 1.5rem;
+      }
+      
+      h1 {
+        font-size: 1.6rem;
+      }
+      
+      .btn-title {
+        font-size: 1.2rem;
+      }
+      
+      .btn-icon {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">
+      <i class="fas fa-ribbon"></i>
+    </div>
+    <h1>Breast Cancer Analysis</h1>
+    <p class="subtitle">Select the type of analysis you would like to perform. Choose between stage prediction based on clinical data or image-based prediction using medical imaging.</p>
+    
+    <div class="btn-container">
+      <a href="{{ url_for('stage_check') }}" class="btn btn-accent">
+        <i class="fas fa-stethoscope btn-icon"></i>
+        <div class="btn-title">Stage Prediction</div>
+        <div class="btn-description">Analyze clinical data to predict cancer stage and progression</div>
+      </a>
+      <a href="{{ url_for('predict') }}" class="btn btn-secondary">
+        <i class="fas fa-image btn-icon"></i>
+        <div class="btn-title">Image Prediction</div>
+        <div class="btn-description">Upload medical images for AI-powered analysis and diagnosis</div>
+      </a>
+    </div>
+    
+    <a href="{{ url_for('index') }}" class="home-link">
+      <i class="fas fa-arrow-left"></i> Back to Home
+    </a>
+  </div>
+</body>
+</html>
